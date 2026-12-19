@@ -1,0 +1,20 @@
+{
+  "name": "ludo-meme-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Game server, wallet ledger, auth and push worker for the Ludo Meme (agon) Android app",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "worker": "node src/worker.js",
+    "test": "node --test \"test/*.test.js\"",
+    "test:db": "node --test test/db.integration.test.js",
+    "migrate": "node src/migrate.js",
+    "vapid": "node src/push/keys.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  }
+}

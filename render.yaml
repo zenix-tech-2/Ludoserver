@@ -1,0 +1,53 @@
+# Render Blueprint. In Render: New > Blueprint > pick this repo. You will be asked for every `sync: false` value.
+# NOTE: written from Render's Blueprint format and not validated against Render from here; if the dashboard
+# rejects a field, fix it there (the intent of every line is explained in README.md).
+services:
+  # Game server: REST + WebSocket + push sender. ONE instance on purpose: live matches and their timers live in this process
+  # (they are saved to the database every move, so a restart resumes them). Do not scale out before reading README "Scaling".
+  - type: web
+    name: ludo-meme-api
+    runtime: node
+    region: frankfurt
+    plan: starter
+    numInstances: 1
+    buildCommand: npm install --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL        # Supabase "Transaction pooler" connection string (port 6543)
+        sync: false
+      - key: JWT_SECRET          # the Supabase project's JWT secret (see README before using new signing keys)
+        sync: false
+      - key: PIN_PEPPER          # generated once; NEVER change it later or every PIN stops working. Back it up.
+        generateValue: true
+      - key: ATTESTATION_ROOTS   # SHA-256 fingerprints of Google's Key Attestation roots; required in production
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: MIN_APP_VERSION
+        value: "0.0.0"
+      - key: FEE_PERCENT         # OWNER DECISION: platform fee taken from each pot
+        value: "10"
+      - key: PAID_PLAY_ENABLED   # leave false until deposits, withdrawals and legal approval are done
+        value: "false"
+      - key: PAYMENTS_ENABLED
+        value: "false"
+      - key: PAYOUTS_ENABLED
+        value: "false"
+      - key: PAYMENT_PROVIDER
+        value: none
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT       # for example mailto:you@yourdomain.com
+        sync: false
+      - key: RUN_WORKER          # push sender + housekeeping run inside this service (no separate worker needed)
+        value: "true"
